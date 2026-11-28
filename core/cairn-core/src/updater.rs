@@ -134,12 +134,9 @@ impl UpdateVerifier {
         }
 
         // SHA-256 check
-        let mut hasher = Sha256::new();
-        hasher.update(payload_bytes);
-        let digest = hasher.finalize();
-        let computed_hex = format!("{:x}", digest);
+        let computed_hex = sha256_hex(payload_bytes);
 
-        if computed_hex.to_ascii_lowercase() != metadata.sha256_hex.to_ascii_lowercase() {
+        if !computed_hex.eq_ignore_ascii_case(&metadata.sha256_hex) {
             return Err(UpdateVerificationError::HashMismatch {
                 expected: metadata.sha256_hex.clone(),
                 actual: computed_hex,
@@ -148,6 +145,20 @@ impl UpdateVerifier {
 
         Ok(())
     }
+}
+
+/// Compute lowercase hex-encoded SHA-256 digest.
+fn sha256_hex(bytes: &[u8]) -> String {
+    use std::fmt::Write as _;
+
+    let mut hasher = Sha256::new();
+    hasher.update(bytes);
+    let digest = hasher.finalize();
+    let mut hex = String::with_capacity(digest.len() * 2);
+    for byte in digest {
+        let _ = write!(hex, "{byte:02x}");
+    }
+    hex
 }
 
 /// Strict semantic version comparison (major.minor.patch)
@@ -200,9 +211,7 @@ mod tests {
         let verifier = UpdateVerifier::new(&verifying_key.to_bytes(), "1.0.0").unwrap();
 
         let artifact = b"Haven-v1.1.0-Windows-x64-Setup-Binary";
-        let mut hasher = Sha256::new();
-        hasher.update(artifact);
-        let sha256_hex = format!("{:x}", hasher.finalize());
+        let sha256_hex = sha256_hex(artifact);
 
         let metadata = UpdateTargetMetadata {
             version: "1.1.0".to_string(),

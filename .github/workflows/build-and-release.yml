@@ -16,7 +16,7 @@ jobs:
     name: Test Rust Core & Security Invariants
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -31,12 +31,12 @@ jobs:
     runs-on: windows-latest
     needs: test-rust-core
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Install & Package Windows Binary
         run: |
@@ -50,7 +50,7 @@ jobs:
           Compress-Archive -Path desktop/dist/Haven-win32-x64/* -DestinationPath Haven-Windows-x64.zip
 
       - name: Upload Desktop Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Haven-Windows-x64
           path: Haven-Windows-x64.zip
@@ -61,16 +61,16 @@ jobs:
     runs-on: ubuntu-latest
     needs: [build-desktop-pc]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Download Windows Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: Haven-Windows-x64
           path: release-assets/
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: release-assets/Haven-Windows-x64.zip
           name: "Haven ${{ github.ref_name }}"

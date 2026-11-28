@@ -8,7 +8,6 @@
 #![forbid(unsafe_code)]
 
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
-use rand_core::OsRng;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::env;
@@ -124,11 +123,9 @@ fn handle_keygen(args: &[String]) {
                     i += 1;
                 }
             }
-            "--out-public" => {
-                if i + 1 < args.len() {
-                    out_public = Some(args[i + 1].clone());
-                    i += 1;
-                }
+            "--out-public" if i + 1 < args.len() => {
+                out_public = Some(args[i + 1].clone());
+                i += 1;
             }
             _ => {}
         }
@@ -138,8 +135,9 @@ fn handle_keygen(args: &[String]) {
     let priv_path = out_private.unwrap_or_else(|| "haven_root.priv".to_string());
     let pub_path = out_public.unwrap_or_else(|| "haven_root.pub".to_string());
 
-    let mut csprng = OsRng;
-    let signing_key = SigningKey::generate(&mut csprng);
+    let mut secret = [0u8; 32];
+    getrandom::fill(&mut secret).expect("OS CSPRNG failure");
+    let signing_key = SigningKey::from_bytes(&secret);
     let verifying_key: VerifyingKey = signing_key.verifying_key();
 
     let priv_hex = hex::encode(signing_key.to_bytes());
@@ -181,11 +179,9 @@ fn handle_sign(args: &[String]) {
                     i += 1;
                 }
             }
-            "--key-id" => {
-                if i + 1 < args.len() {
-                    key_id = args[i + 1].clone();
-                    i += 1;
-                }
+            "--key-id" if i + 1 < args.len() => {
+                key_id = args[i + 1].clone();
+                i += 1;
             }
             _ => {}
         }
@@ -292,8 +288,9 @@ mod tests {
 
     #[test]
     fn test_sign_and_verify_roundtrip() {
-        let mut csprng = OsRng;
-        let signing_key = SigningKey::generate(&mut csprng);
+        let mut secret = [0u8; 32];
+        getrandom::fill(&mut secret).expect("OS CSPRNG failure");
+        let signing_key = SigningKey::from_bytes(&secret);
         let verifying_key = signing_key.verifying_key();
 
         let mut assets = BTreeMap::new();

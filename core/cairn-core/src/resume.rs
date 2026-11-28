@@ -5,7 +5,7 @@
 //! - Constant-time comparison via subtle::ConstantTimeEq prevents timing side-channels.
 //! - Any tampered or corrupt resume data causes verification failure so state machine flags as Suspect.
 
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use sha2::Sha256;
 use subtle::ConstantTimeEq;
 use thiserror::Error;

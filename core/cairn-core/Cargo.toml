@@ -6,7 +6,7 @@ license.workspace = true
 
 [dependencies]
 cairn-safety = { path = "../cairn-safety" }
-tokio = { version = "1.36", features = ["sync", "time", "rt", "macros", "io-util"] }
+tokio = { version = "1.54", features = ["sync", "time", "rt", "macros", "io-util"] }
 thiserror.workspace = true
 tracing.workspace = true
 prost.workspace = true

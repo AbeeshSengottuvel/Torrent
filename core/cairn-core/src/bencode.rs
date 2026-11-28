@@ -227,16 +227,9 @@ mod tests {
     #[test]
     fn test_depth_overflow_rejected() {
         // Construct 70 nested lists
-        let mut nested = Vec::new();
-        for _ in 0..70 {
-            nested.push(b'l');
-        }
-        nested.push(b'i');
-        nested.push(b'1');
-        nested.push(b'e');
-        for _ in 0..70 {
-            nested.push(b'e');
-        }
+        let mut nested = vec![b'l'; 70];
+        nested.extend_from_slice(b"i1e");
+        nested.extend(std::iter::repeat_n(b'e', 70));
 
         assert_eq!(BencodeParser::parse(&nested), Err(BencodeError::DepthExceeded));
     }
